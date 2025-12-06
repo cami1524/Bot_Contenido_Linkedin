@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+
+# Entorno
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Datos locales
+data/
+*.db
+*.sqlite
+
+# Archivos temporales/debug
+*.txt
+!requirements.txt
+!README.txt
+
+# Posts generados (opcional, podés quitarlo si querés mostrarlos)
+# posts/
+
+# Archivos de prueba
+archivo.py
+test_*.py

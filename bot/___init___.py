@@ -1,0 +1,1 @@
+"""Bot de LinkedIn - Generador automático de contenido."""
