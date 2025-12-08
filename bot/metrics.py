@@ -11,7 +11,7 @@ load_dotenv()
 
 API_URL = "https://fresh-linkedin-scraper-api.p.rapidapi.com/api/v1/user/posts"
 API_KEY = os.getenv("RAPIDAPI_KEY")
-LINKEDIN_USERNAME = "luciano-argolo"  # Cambiá por tu username
+LINKEDIN_USERNAME = "camila-cardenal-451808181"  # Cambiá por tu username
 
 
 def fetch_linkedin_posts(page: int = 1) -> list:
