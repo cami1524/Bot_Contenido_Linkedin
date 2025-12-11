@@ -11,25 +11,35 @@ load_dotenv()
 
 API_URL = "https://fresh-linkedin-scraper-api.p.rapidapi.com/api/v1/user/posts"
 API_KEY = os.getenv("RAPIDAPI_KEY")
-LINKEDIN_USERNAME = "camila-cardenal-451808181"  # Cambiá por tu username
+LINKEDIN_USERNAME = "luciano-argolo"  # Cambiá por tu username
 
 
-def fetch_linkedin_posts(page: int = 1) -> list:
+def fetch_linkedin_posts() -> list:
     """Obtiene posts de LinkedIn via API."""
     headers = {"x-rapidapi-key": API_KEY}
-    params = {"page": page, "username": LINKEDIN_USERNAME}
+    params = {"username": LINKEDIN_USERNAME}
+    
+    print("  Consultando API...")
     response = requests.get(API_URL, headers=headers, params=params)
     data = response.json()
-    return data.get("data", [])
+    posts = data.get("data", [])
+    
+    return posts
 
 
 def save_metrics(posts: list):
-    """Guarda métricas en la DB."""
+    """Guarda métricas en la DB y en historial."""
     conn = get_conn()
     cur = conn.cursor()
 
     for post in posts:
         activity = post.get("activity", {})
+        post_id = post.get("id")
+        likes = activity.get("num_likes", 0)
+        comments = activity.get("num_comments", 0)
+        shares = activity.get("num_shares", 0)
+        
+        # Guardar/actualizar en metrics
         cur.execute("""
             INSERT INTO metrics 
             (linkedin_post_id, post_text, likes, comments, shares, created_at_linkedin)
@@ -41,18 +51,25 @@ def save_metrics(posts: list):
                 shares = EXCLUDED.shares,
                 fetched_at = NOW()
         """, (
-            post.get("id"),
+            post_id,
             post.get("text", "")[:500],
-            activity.get("num_likes", 0),
-            activity.get("num_comments", 0),
-            activity.get("num_shares", 0),
+            likes,
+            comments,
+            shares,
             post.get("created_at")
         ))
+        
+        # Guardar snapshot en historial
+        cur.execute("""
+            INSERT INTO metrics_history 
+            (linkedin_post_id, likes, comments, shares)
+            VALUES (%s, %s, %s, %s)
+        """, (post_id, likes, comments, shares))
 
     conn.commit()
     cur.close()
     conn.close()
-    print(f"✅ {len(posts)} posts guardados/actualizados")
+    print(f"✅ {len(posts)} posts guardados/actualizados + historial")
 
 
 def run_metrics():
