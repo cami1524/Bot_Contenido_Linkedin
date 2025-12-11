@@ -38,7 +38,7 @@ def obtener_memoria(limit: int = 3) -> str:
 
 def generar_post(tema: str = None):
     """Genera un post. Si se pasa tema, genera sobre ese tema."""
-    with open("contexto_ejemplo.md", "r", encoding="utf-8") as f:
+    with open("contexto_cami.md", "r", encoding="utf-8") as f:
         contexto = f.read()
 
     tema_texto = f"\nTema específico: {tema}" if tema else ""
